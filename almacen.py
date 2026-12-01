@@ -7,6 +7,7 @@
 - La tabla para Power BI replica el esquema `Fact_Evaluaciones` del notebook: ID seudonimizado, sin texto libre
   y solo adultos de 20 años o más (población para la que fue diseñado el modelo).
 """
+import functools
 import hashlib
 import json
 import os
@@ -25,17 +26,21 @@ TABLA = "evaluaciones"
 TABLA_FACT = "Fact_Evaluaciones"
 
 
+@functools.lru_cache(maxsize=1)
 def _motor():
-    """Conexión a la base configurada. Sin CTS_DATABASE_URL usa SQLite local."""
+    """Conexión a la base configurada (una sola vez por proceso). Sin CTS_DATABASE_URL usa SQLite local."""
     url = os.environ.get("CTS_DATABASE_URL")
     if not url:
         CARPETA_DATOS.mkdir(parents=True, exist_ok=True)
         url = f"sqlite:///{RUTA_BD}"
-    return create_engine(url)
+    return create_engine(url, pool_pre_ping=True)
 
 
 def _sal() -> str:
-    """Sal secreta para seudonimizar IDs. Se crea una vez y queda fuera del código y de las exportaciones."""
+    """Sal secreta para seudonimizar IDs. Si existe CTS_SAL (por ejemplo en Secrets de Streamlit), se usa esa;
+    si no, se crea una vez en un archivo local que queda fuera del código y de las exportaciones."""
+    if os.environ.get("CTS_SAL"):
+        return os.environ["CTS_SAL"].strip()
     CARPETA_DATOS.mkdir(parents=True, exist_ok=True)
     if not RUTA_SAL.exists():
         RUTA_SAL.write_text(secrets.token_hex(32), encoding="utf-8")

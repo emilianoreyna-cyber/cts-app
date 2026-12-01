@@ -4,6 +4,7 @@ Ejecutar desde la carpeta del proyecto:
     streamlit run app.py
 """
 import html
+import os
 from pathlib import Path
 
 import joblib
@@ -16,6 +17,14 @@ import ficha_visual
 import usuarios
 
 RUTA_PAQUETE = Path(__file__).parent / "sistema_cts_CTS-SIS-3.1.0-PROTOTIPO_SINTETICO.joblib"
+
+# En Streamlit Community Cloud, la base y la sal se configuran en "Secrets" (no en el código).
+for _clave in ("CTS_DATABASE_URL", "CTS_SAL"):
+    try:
+        if _clave in st.secrets and not os.environ.get(_clave):
+            os.environ[_clave] = str(st.secrets[_clave])
+    except Exception:
+        pass
 
 NARANJA = "#FF8A2B"
 NARANJA_OSCURO = "#E8731A"
