@@ -1,0 +1,15 @@
+# Entorno virtual
+.venv/
+
+# Datos locales: evaluaciones y sal de seudonimización (nunca subir)
+data/
+
+# Archivos generados por Python y macOS
+__pycache__/
+*.pyc
+.DS_Store
+*.csv
+*.db
+.agents/
+.claude/
+*_respaldo.py
