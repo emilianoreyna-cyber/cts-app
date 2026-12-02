@@ -164,7 +164,7 @@ def _encabezado_pagina(titulo: str, subtitulo: str | None = None) -> None:
 
 
 def _pagina_resumen(df_base: pd.DataFrame) -> None:
-    _encabezado_pagina("Resumen general")
+    _encabezado_pagina("Resumen general", "POBLACIÓN DE 20 AÑOS O MÁS")
     df = _filtros("f01", df_base, con_reinicio=True)
     k = kpis_resumen(df)
     _tarjetas([
